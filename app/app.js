@@ -14,9 +14,9 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const narrow = () => matchMedia("(max-width: 900px)").matches;
 
 const VERDICT = {
-  go:   { label:"GO",            c:"#4ade80" },
-  nogo: { label:"NO-GO",         c:"#ff5c5c" },
-  cond: { label:"GO · עם תנאים", c:"#ffb547" }
+  go:   { label:"GO",            c:"#8fcfa6" },
+  nogo: { label:"NO-GO",         c:"#e09494" },
+  cond: { label:"GO · עם תנאים", c:"#e2c38a" }
 };
 const EFFORT = { low:{ n:1, he:"מאמץ נמוך" }, mid:{ n:2, he:"מאמץ בינוני" }, high:{ n:3, he:"מועצה מלאה" } };
 const ICONS = {
@@ -52,11 +52,14 @@ async function type(node, text, id) {
   guard(id);
   if (skipping || reduced) { node.textContent = text; return; }
   node.classList.add("cursor");
-  const total = Math.min(2600, 22 * text.length);
-  const step = Math.max(1, Math.round(text.length / (total / 16)));
+  // ~45ms per character, like calm human-ish typing; long texts capped at ~7s
+  const total = Math.min(7000, 45 * text.length);
+  const tick = 30;
+  const step = Math.max(1, Math.round(text.length / (total / tick)));
   for (let i = 0; i <= text.length; i += step) {
     node.textContent = text.slice(0, i);
-    await sleep(16, id);
+    const ch = text[i - 1];
+    await sleep(ch === "." || ch === "," || ch === "?" || ch === "!" ? tick * 6 : tick, id);
     if (skipping) break;
   }
   node.textContent = text;
@@ -111,7 +114,7 @@ function reset() {
   runId++; skipping = false; lock(false);
   $("#thread").innerHTML = ""; $("#twOut").innerHTML = "";
   sideEmpty();
-  document.body.classList.remove("live"); setAccent("#b26bff");
+  document.body.classList.remove("live"); setAccent("#9d8fd6");
 }
 function goHome() { reset(); setView("home"); $("#scroll").scrollTop = 0; }
 function goTwins() { reset(); setView("twins"); $("#scroll").scrollTop = 0; }
@@ -177,11 +180,11 @@ async function runScenario(s) {
   lock(true); document.body.classList.add("live"); setAccent(CAST.amy.c);
   try {
     meMsg(s.prompt);
-    await sleep(500, id);
+    await sleep(800, id);
 
     // 1. Amy reads and routes
     const b = agentMsg("amy", "Orchestrator");
-    await think(b, "איימי קוראת את המשפט…", 1300, id);
+    await think(b, "איימי קוראת את המשפט…", 2200, id);
     const p1 = el("<p></p>"), p2 = el('<p class="muted"></p>');
     b.append(p1); await type(p1, s.amy.read, id);
     b.append(p2); await type(p2, s.amy.route, id);
@@ -190,11 +193,11 @@ async function runScenario(s) {
     const route = el(`<div class="route"></div>`); b.append(route);
     for (const t of team) {
       route.append(el(`<span class="call" style="--c:${CAST[t].c}">${av(t)}${CAST[t].he}</span>`));
-      await sleep(160, id);
+      await sleep(250, id);
     }
     route.append(el(`<span class="effort" title="איימי מגדילה מאמץ לפי מורכבות"><span>${[1,2,3].map(n => `<i class="${n <= ef.n ? "on" : ""}"></i>`).join("")}</span>${ef.he} · ${team.length} סוכנים</span>`));
     follow(route);
-    await sleep(700, id);
+    await sleep(1100, id);
 
     // 2. memory (Amy asks Sadness)
     if (s.memory) {
@@ -203,20 +206,20 @@ async function runScenario(s) {
       sideStatus(st, "נשלף זיכרון", "active");
       const inn = st.querySelector(".in");
       inn.append(el(`<div class="brief">${av("amy")}<div><em>איימי ← עצב · זיכרון</em>${esc(s.memory.brief)}</div></div>`));
-      sideFollow(st); await sleep(600, id);
+      sideFollow(st); await sleep(950, id);
       const ans = el('<div class="ans"></div>'); inn.append(ans);
       await type(ans, s.memory.text, id);
       sideStatus(st, "נשלף", "done");
       const r = el(`<div class="res" style="--c:${CAST.sadness.c}">${av("sadness")}<div class="t"><small>זיכרון מעצב</small><div></div></div></div>`);
       r.querySelector(".t div").textContent = s.memory.text;
       $("#thread").append(r); follow(r);
-      await sleep(600, id);
+      await sleep(950, id);
     }
 
     // 3. Trust — a rule, not an agent
     if (s.trust) {
       const r = el(`<div class="rule">${av("trust")}<div><b>אמון · Rule</b> &nbsp;${esc(s.trust)}</div></div>`);
-      $("#thread").append(r); follow(r); await sleep(700, id);
+      $("#thread").append(r); follow(r); await sleep(1100, id);
     }
 
     // 4. each called emotion: brief → think → answer + confidence → takeaway back in main
@@ -227,10 +230,10 @@ async function runScenario(s) {
       sideStatus(st, "מקבל תדריך", "active"); sideFollow(st);
       const inn = st.querySelector(".in");
       inn.append(el(`<div class="brief">${av("amy")}<div><em>תדריך מאיימי</em>${esc(c.brief)}</div></div>`));
-      sideFollow(st); await sleep(650, id);
+      sideFollow(st); await sleep(1050, id);
       sideStatus(st, "חושב…", "active");
       const thinking = el(`<span class="thinking">${a.he} חושב/ת…</span>`); inn.append(thinking);
-      await sleep(900, id); thinking.remove();
+      await sleep(1450, id); thinking.remove();
       sideStatus(st, "עונה…", "active");
       const ans = el('<div class="ans"></div>'); inn.append(ans);
       await type(ans, c.answer, id);
@@ -240,7 +243,7 @@ async function runScenario(s) {
       const r = el(`<div class="res" style="--c:${a.c}">${av(c.agent)}<div class="t"><small>${a.he} · ${a.role}</small><div></div></div>${confHTML(c.confidence)}</div>`);
       r.querySelector(".t div").textContent = c.takeaway;
       $("#thread").append(r); fillBars(r); follow(r);
-      await sleep(550, id);
+      await sleep(900, id);
     }
 
     // 5. Kore decides
@@ -285,7 +288,7 @@ async function freeCouncil(text) {
   lock(true);
   try {
     meMsg(text);
-    await sleep(400, id);
+    await sleep(650, id);
     const b = agentMsg("amy", "Orchestrator");
     await think(b, "איימי קוראת את המשפט…", 1000, id);
     const p = el("<p></p>"); b.append(p);
@@ -304,14 +307,14 @@ async function runTwin(q, t) {
   runId++; skipping = false;
   const id = runId;
   $("#twOut").innerHTML = "";
-  lock(true); document.body.classList.add("live"); setAccent("#ff7eb6");
+  lock(true); document.body.classList.add("live"); setAccent("#e39bbd");
   try {
     meMsg(q);
     const split = el(`<div class="split">
       ${["optimo","pessimo"].map(k => `<div class="twin" style="--c:${CAST[k].c}"><div class="hd">${av(k)}<div><b>${CAST[k].he}</b> <span class="tag">${CAST[k].en}</span></div></div><div class="ans"><span class="thinking">חושב…</span></div></div>`).join("")}
     </div>`);
     $("#twOut").append(split); follow(split);
-    await sleep(1100, id);
+    await sleep(1750, id);
     const [o, p] = split.querySelectorAll(".ans");
     o.textContent = ""; p.textContent = "";
     const fallback = "בגרסה הזאת התאומים עונים רק על השאלות המוכנות למטה. בפרויקט הפתוח אפשר לחבר אותם למודל אמיתי.";
