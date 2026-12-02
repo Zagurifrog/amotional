@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amotional · The Feelings Factory</title>
+<meta name="description" content="ספרו לאיימי מה עובר עליכם, וראו איך היא מכנסת את הרגשות, כל רגש עונה, וקור נותן את ההחלטה.">
+<meta property="og:title" content="Amotional — The Feelings Factory">
+<meta property="og:description" content="רגשות כסוכנים: איימי מנתבת, הרגשות עונים, קור מחליט.">
+<meta property="og:image" content="assets/characters/amy.webp">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body class="home-mode">
+
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<div class="app">
+  <!-- ============ rail ============ -->
+  <nav class="rail" aria-label="ניווט">
+    <div class="logo" aria-hidden="true"><b>A</b></div>
+    <button class="ico on" id="nHome" aria-label="מועצה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="tip">מועצה</span></button>
+    <button class="ico" id="nTwins" aria-label="נתיב מהיר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="tip">נתיב מהיר · אופטימו ופסימו</span></button>
+    <button class="ico" id="nAgents" aria-label="הסוכנים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="17" r="2.2"/><circle cx="19" cy="17" r="2.2"/><path d="M12 7.2v4.3M12 11.5 6.6 15.4M12 11.5l5.4 3.9"/></svg><span class="tip">הסוכנים וההגדרות שלהם</span></button>
+    <button class="ico" id="nGit" aria-label="הקוד ב-GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg><span class="tip">קוד פתוח ב-GitHub</span></button>
+    <div class="sp"></div>
+    <button class="ico" id="nFb" aria-label="פידבק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="tip">שלחו פידבק</span></button>
+  </nav>
+
+  <!-- ============ main ============ -->
+  <main class="main">
+    <header class="top">
+      <div class="brand"><b>AMOTIONAL</b><span>מפעל הרגשות</span></div>
+      <div class="sp"></div>
+      <button class="pill" id="bNew" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>שיחה חדשה</button>
+      <button class="pill solid" id="bGit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="dl-label">הורד את הפרויקט</span></button>
+    </header>
+
+    <div class="scroll" id="scroll">
+      <!-- home -->
+      <section id="home" class="col">
+        <div class="orb" aria-hidden="true"></div>
+        <div class="hello">
+          <small class="en">Amy · Orchestrator</small>
+          <h1>היי, אני איימי.<br><span class="grad">מה עובר לך בראש?</span></h1>
+        </div>
+        <div id="composerHome"></div>
+        <div class="label">התחילו עם תרחיש</div>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <!-- council thread -->
+      <section id="thread" class="col" hidden aria-live="polite"></section>
+
+      <!-- fast path -->
+      <section id="twins" class="col" hidden>
+        <div class="tw-hd">
+          <div class="pair" id="twPair"></div>
+          <small class="en" style="font-size:11px;letter-spacing:.22em;color:var(--ink-3)">FAST PATH · OPTIMO &amp; PESSIMO</small>
+          <h1 style="margin-top:10px">נתיב מהיר. <span class="grad">שני צדדים של המטבע.</span></h1>
+          <p>בלי מועצה ובלי קור. לכל סיטואציה, גרסה אופטימית וגרסה פסימית, במקביל.</p>
+        </div>
+        <div id="composerTwins"></div>
+        <div class="label">שאלות לתאומים</div>
+        <div class="tw-q" id="twQ"></div>
+        <div id="twOut"></div>
+      </section>
+    </div>
+
+    <div class="dock" id="dock" hidden>
+      <button class="pill skip" id="bSkip" hidden>דלג לסוף ⏭</button>
+      <div class="col" id="composerDock"></div>
+    </div>
+  </main>
+
+  <!-- ============ side threads ============ -->
+  <aside class="side" aria-label="שיחות הצד">
+    <div class="side-hd">
+      <small>Sub-agents</small>
+      <h2>חדר הסוכנים</h2>
+      <p>איימי מתדרכת כל רגש בנפרד. כל אחד עונה עם רמת ביטחון.</p>
+    </div>
+    <div class="side-list" id="side"></div>
+  </aside>
+</div>
+
+<!-- composer template (moved between home, dock and twins) -->
+<template id="tplComposer">
+  <div class="composer-wrap">
+    <div class="modes">
+      <div class="seg" role="tablist" aria-label="מצב">
+        <button role="tab" data-mode="council"><span class="dot" style="background:#ffb7d5;box-shadow:0 0 8px #ffb7d5"></span>מועצה</button>
+        <button role="tab" data-mode="twins"><span class="dot" style="background:linear-gradient(90deg,#ff7eb6 50%,#8a9bd8 50%)"></span>נתיב מהיר</button>
+      </div>
+    </div>
+    <form class="composer">
+      <div class="row1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+        <textarea rows="2" aria-label="ההודעה שלכם"></textarea>
+      </div>
+      <div class="row2">
+        <span class="chip"><i></i>חוק האמון פעיל</span>
+        <span class="chip en">8 emotions · 1 rule</span>
+        <div class="sp"></div>
+        <button class="send" type="submit" aria-label="שליחה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<!-- ============ agent drawer ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drT">
+  <div class="hd"><h2 id="drT">הסוכנים</h2><button class="x" id="drX" aria-label="סגירה">✕</button></div>
+  <div class="bd" id="drB"></div>
+</aside>
+
+<!-- ============ feedback ============ -->
+<div id="fb" role="dialog" aria-modal="true" aria-labelledby="fbT">
+  <form id="fbForm" novalidate>
+    <h2 id="fbT">מה חשבתם?</h2>
+    <label>איך היה?
+      <div class="rate" id="rate">
+        <button type="button" data-v="1" aria-label="1">😕</button><button type="button" data-v="2" aria-label="2">😐</button><button type="button" data-v="3" aria-label="3">🙂</button><button type="button" data-v="4" aria-label="4">😄</button><button type="button" data-v="5" aria-label="5">🤩</button>
+      </div>
+    </label>
+    <label>ההודעה שלכם<textarea name="message" required placeholder="מה עבד, מה לא, מה חסר…"></textarea></label>
+    <label>שם (לא חובה)<input type="text" name="name" autocomplete="name"></label>
+    <label>אימייל, רק אם תרצו תשובה (לא חובה)<input type="email" name="email" autocomplete="email" dir="ltr"></label>
+    <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="fbmsg" role="status"></div>
+    <div style="display:flex;gap:10px">
+      <button class="pill solid" id="fbSend" type="submit" style="flex:1;justify-content:center">שליחה</button>
+      <button class="pill" id="fbClose" type="button">סגירה</button>
+    </div>
+    <p class="fine">ההודעה נשלחת דרך שירות הטפסים Web3Forms ישירות לתיבת הדואר של טל. האתר עצמו לא שומר עליכם מידע.</p>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app/cast.js"></script>
+<script src="app/scenarios.js"></script>
+<script src="app/app.js"></script>
+</body>
+</html>
