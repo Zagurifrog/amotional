@@ -1,2 +1,5 @@
 index-v1-backup.html
 .DS_Store
+.impl-session/
+.jfrog-sdlc/
+.claude/
