@@ -34,3 +34,7 @@ Then open http://localhost:8000.
 ```bash
 node --test app/live.test.js
 ```
+
+## Disclaimer
+
+For demo purposes only. Amotional is a demo project, not a product, and nothing it says is professional, medical, financial or legal advice.
