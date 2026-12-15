@@ -128,16 +128,32 @@ function buildRequest(key, body) {
 
 const stripFrontMatter = md => String(md || "").replace(/^---[\s\S]*?---\s*/, "").trim();
 
+/* Skills an agent's definition lists in its front matter ("skills: a, b").
+   Each lives in agents/skills/<name>/SKILL.md; only plain folder names are accepted. */
+function skillNames(mdText) {
+  const fm = String(mdText || "").match(/^---\n([\s\S]*?)\n---/);
+  const line = fm && fm[1].match(/^skills:\s*(.*)$/m);
+  if (!line) return [];
+  return line[1].split(",").map(x => x.trim()).filter(x => /^[a-z0-9][a-z0-9-]*$/.test(x));
+}
+
 function agentSystem(agent, mdText, opts = {}) {
   const withConfidence = opts.confidence !== false;
+  const skills = (opts.skills || []).filter(x => x && x.text);
   return [
     `את/ה ${agent.he} (${agent.en}), סוכן רגש במועצה של Amotional, מפעל הרגשות של טל זגורי.`,
     "זו ההגדרה שלך, מהקובץ שלך. המשימה שכתובה בה היא המשימה היחידה שלך:",
     "<definition>", stripFrontMatter(mdText), "</definition>",
+    ...(skills.length ? ["אלה הסקילים שלך. ככה את/ה עושה את המשימה:",
+      ...skills.flatMap(x => [`<skill name="${x.name}">`, stripFrontMatter(x.text), "</skill>"])] : []),
     "החוקים של כל סוכן במפעל:", ...RULES.map((r, i) => `${i + 1}. ${r}`),
     TRUST,
-    "איימי (האורקסטרייטורית) שולחת לך תדריך. ענה/י רק מתוך המשימה שלך, בקול של הדמות, בעברית, ב-2 עד 4 משפטים קצרים.",
-    "אל תחליט/י בשביל טל: את השורה התחתונה נותן קור. בלי כותרות ובלי רשימות.",
+    skills.length
+      ? "איימי (האורקסטרייטורית) שולחת לך תדריך. ענה/י רק מתוך המשימה שלך, בקול של הדמות, בעברית, לפי פורמט התשובה שבסקיל שלך."
+      : "איימי (האורקסטרייטורית) שולחת לך תדריך. ענה/י רק מתוך המשימה שלך, בקול של הדמות, בעברית, ב-2 עד 4 משפטים קצרים.",
+    skills.length
+      ? "אל תחליט/י בשביל טל: את השורה התחתונה נותן קור. בלי כותרות Markdown."
+      : "אל תחליט/י בשביל טל: את השורה התחתונה נותן קור. בלי כותרות ובלי רשימות.",
     ...(withConfidence ? ["בשורה האחרונה, לבד: ביטחון: NN% (כמה את/ה בטוח/ה בתשובה, 0 עד 100)."] : [])
   ].join("\n");
 }
@@ -241,7 +257,7 @@ async function route(key, { amyMd, roster, question, history, signal }) {
 }
 
 const api = { MODEL, EMOTIONS, TRUST, RULES, isValidKey, createSSEParser, splitConfidence, splitVerdict,
-  sanitizeRoute, describeError, buildRequest, agentSystem, stripFrontMatter, stream, route, LiveError };
+  sanitizeRoute, describeError, buildRequest, agentSystem, skillNames, stripFrontMatter, stream, route, LiveError };
 
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 else root.Live = api;

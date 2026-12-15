@@ -277,3 +277,5 @@ body.is-busy .send svg{fill:#000;stroke:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+.md a{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.skill-hd{margin-top:18px}

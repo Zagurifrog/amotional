@@ -162,3 +162,31 @@ test("stream maps a refused key to a LiveError of kind key", async () => {
     await assert.rejects(Live.stream(KEY, { system: "s", messages: [] }), e => e instanceof Live.LiveError && e.kind === "key" && e.status === 401);
   } finally { global.fetch = realFetch; }
 });
+
+/* Agent skills: an agent's definition lists skills in its front matter (agents/skills/<name>/SKILL.md) */
+test("skillNames reads the skills listed in a definition's front matter", () => {
+  assert.deepEqual(Live.skillNames("---\nname: joy\nskills: ideation-brainstorm, naming\n---\n# שמחה"), ["ideation-brainstorm", "naming"]);
+  assert.deepEqual(Live.skillNames("---\nname: fear\n---\n# פחד"), []);
+  assert.deepEqual(Live.skillNames("# no front matter"), []);
+});
+
+test("skillNames ignores names that are not safe folder names", () => {
+  assert.deepEqual(Live.skillNames("---\nskills: ../secret, ok-name, a/b\n---\n"), ["ok-name"]);
+});
+
+test("agentSystem puts each skill in the prompt and lets the skill set the answer format", () => {
+  const s = Live.agentSystem({ he: "שמחה", en: "Joy" }, "# שמחה",
+    { skills: [{ name: "ideation-brainstorm", text: "---\nname: ideation-brainstorm\n---\nקודם ברירות המחדל." }] });
+  assert.match(s, /<skill name="ideation-brainstorm">/);
+  assert.match(s, /קודם ברירות המחדל/);
+  assert.ok(!s.includes("name: ideation-brainstorm"), "skill front matter is stripped");
+  assert.match(s, /פורמט התשובה שבסקיל/);
+  assert.ok(!s.includes("בלי כותרות ובלי רשימות"), "the no-lists rule gives way to the skill's format");
+  assert.match(s, /ביטחון: NN%/);
+});
+
+test("agentSystem without skills keeps the short answer rule", () => {
+  const s = Live.agentSystem({ he: "פחד", en: "Fear" }, "# פחד");
+  assert.match(s, /2 עד 4 משפטים/);
+  assert.ok(!s.includes("<skill"));
+});

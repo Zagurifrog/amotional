@@ -113,6 +113,22 @@ async function agentMd(id) {
   return `# ${CAST[id].he}\nהמשימה: ${CAST[id].mission}\n${CAST[id].short}`;
 }
 
+/* Skills an agent's definition lists (agents/skills/<name>/SKILL.md) */
+const skillCache = new Map();
+async function agentSkills(id) {
+  const out = [];
+  for (const name of Live.skillNames(await agentMd(id))) {
+    if (!skillCache.has(name)) {
+      try {
+        const r = await fetch(`agents/skills/${name}/SKILL.md`);
+        if (r.ok) skillCache.set(name, await r.text());
+      } catch (_) { /* offline: the agent runs on its definition alone */ }
+    }
+    if (skillCache.has(name)) out.push({ name, text: skillCache.get(name) });
+  }
+  return out;
+}
+
 /* ---------------- views ---------------- */
 function showHome() {
   document.body.classList.add("is-home");
@@ -537,7 +553,7 @@ async function liveCouncil(q) {
       if (k === "sadness" && priorHistory.length) content += `\n\nהזיכרון שלך, השיחות הקודמות בסשן:\n` + priorHistory.map((x, i) => `${i + 1}. טל: ${x.q}\n   קור: ${x.a}`).join("\n");
       try {
         const out = await Live.stream(key, {
-          system: Live.agentSystem(CAST[k], await agentMd(k)),
+          system: Live.agentSystem(CAST[k], await agentMd(k), { skills: await agentSkills(k) }),
           messages: [{ role: "user", content }],
           maxTokens: 4000, effort: "low", signal: signal(),
           onText: t => { if (id !== runId) return; e.shimmer(false); e.text.textContent = Live.splitConfidence(t).text; follow(); }
@@ -634,7 +650,7 @@ async function liveTwins(q) {
   try {
     await Promise.all(["optimo", "pessimo"].map(async k => {
       cols[k].classList.add("shimmer"); cols[k].textContent = "חושב…";
-      const system = Live.agentSystem(CAST[k], await agentMd(k), { confidence: false });
+      const system = Live.agentSystem(CAST[k], await agentMd(k), { confidence: false, skills: await agentSkills(k) });
       try {
         const out = await Live.stream(key, {
           system, messages: [{ role: "user", content: q }], maxTokens: 4000, effort: "low", signal: signal(),
@@ -722,7 +738,18 @@ function roster() {
 function md(src, into) {
   into.replaceChildren();
   let list = null;
-  const inline = (node, s) => s.split(/\*\*(.+?)\*\*/).forEach((part, i) => node.append(i % 2 ? h("strong", null, part) : document.createTextNode(part)));
+  const bold = (node, s) => s.split(/\*\*(.+?)\*\*/).forEach((part, i) => node.append(i % 2 ? h("strong", null, part) : document.createTextNode(part)));
+  const inline = (node, s) => {
+    const parts = s.split(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/);
+    for (let i = 0; i < parts.length; i += 3) {
+      bold(node, parts[i]);
+      if (i + 2 < parts.length) {
+        const a = h("a", null, parts[i + 1]);
+        a.href = parts[i + 2]; a.target = "_blank"; a.rel = "noopener noreferrer";
+        node.append(a);
+      }
+    }
+  };
   for (const line of Live.stripFrontMatter(src).split("\n")) {
     let m, n;
     if (!line.trim()) { list = null; continue; }
@@ -744,6 +771,12 @@ async function showAgent(k) {
   const body = h("div", "md");
   box.append(back, top, mission, body, h("div", "file en", `agents/${k}.md`));
   md(await agentMd(k), body);
+  for (const sk of await agentSkills(k)) {
+    const hd = h("div", "mission skill-hd"), sb = h("div", "md skill");
+    hd.append(h("span", "k", "סקיל"), h("span", "en", sk.name));
+    box.append(hd, sb, h("div", "file en", `agents/skills/${sk.name}/SKILL.md`));
+    md(sk.text, sb);
+  }
 }
 $("#nAgents").onclick = () => { closeRail(); roster(); openDrawer(); };
 $("#drX").onclick = closeDrawer; $("#scrim").onclick = closeDrawer;
